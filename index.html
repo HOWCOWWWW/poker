@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Покер: комбинации, тренажёр, стратегия</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17120e;--p:#241e19;--p2:#312a24;--l:#51453a;--t:#f0e0d4;--m:#d3c3b5;--a:#ffb068;--on:#4a2500;--tc:#6a3b0c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font:16px/1.55 Roboto,system-ui,sans-serif;padding-bottom:110px}
+main,header{max-width:760px;margin:auto;padding:0 16px}
+header{padding-top:28px}
+h1{font-size:34px;font-weight:500;color:var(--a)}h2{font-size:24px;font-weight:500;margin:24px 0 12px}h3{font-size:18px;font-weight:500;margin-bottom:6px}
+p{margin-bottom:10px}.m{color:var(--m);font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--p);display:flex;gap:4px;overflow-x:auto;padding:12px max(12px,calc(50% - 380px)) calc(12px + env(safe-area-inset-bottom));z-index:2}
+button{font:500 15px Roboto,system-ui,sans-serif;color:var(--t);background:var(--p2);border:2px solid transparent;border-radius:24px;padding:10px 18px;cursor:pointer;white-space:nowrap;flex:none}
+button:hover{filter:brightness(1.2)}#f{scroll-margin-bottom:100px}button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+button.on{background:var(--a);color:var(--on)}nav button{background:none;flex:1 0 auto}nav button.on{background:var(--tc);color:#ffdcbf}
+.box{background:var(--p);border-radius:28px;padding:20px;margin-bottom:12px}
+.hand{display:flex;gap:5px;margin:8px 0 12px;flex-wrap:wrap}
+.c{width:clamp(40px,11vw,56px);aspect-ratio:5/7;background:#fff;color:#111;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 19px/1.1 Roboto,sans-serif}
+.c i{font-style:normal;font-size:22px}.r{color:#c4232f}
+.opts{display:grid;gap:8px;margin-top:12px}.opts button{text-align:left;white-space:normal}
+.ok{border-color:#7bdc9b!important}.no{border-color:#ff8a80!important}
+table{width:100%;border-collapse:collapse;margin-bottom:14px}td{padding:9px 6px;border-bottom:1px solid var(--l);vertical-align:top}
+ul{padding-left:20px}li{margin-bottom:6px}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:720px;margin:auto;background:#f0e0d4;color:#2a1c10;padding:12px 18px;border-radius:16px;z-index:3;display:none}
+.felt{background:#1f3a2b;border:10px solid #3a2a1d;border-radius:120px;padding:18px 30px;margin:12px 0;text-align:center}
+.felt .hand{justify-content:center;margin:6px 0}.felt .c{width:46px}.seats{display:flex;justify-content:space-around;gap:8px}.mid{margin:12px 0;min-height:130px}
+.seat{display:inline-block;background:var(--p);border:2px solid transparent;border-radius:20px;padding:8px 14px;min-width:160px}.turn{border-color:var(--a)}.dim{opacity:.45}
+.c.back{background:repeating-linear-gradient(45deg,#ffb068 0 5px,#6a3b0c 5px 10px)}
+.chip{display:inline-flex;width:28px;height:28px;border-radius:50%;border:3px dashed #fff;align-items:center;justify-content:center;font-size:11px;color:#fff;vertical-align:middle}
+.k1{background:#666}.k5{background:#c4232f}.k25{background:#1d7a45}.k50{background:#2457b3}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row .c{width:40px}.mv{border-left:5px solid #7bdc9b;padding:6px 14px;margin:12px 0}.g1{border-color:#ffe082}.g2{border-color:#ffb068}.g3{border-color:#ff8a80}
+body.play header{display:none}body.play main h2{margin:8px 0}body.play{padding-bottom:80px}
+body.play .felt{padding:8px 30px;margin:8px 0;border-width:7px}body.play .felt .box{margin:0}.felt .c{font-size:16px}.felt .c i{font-size:18px}.felt .hand{margin:3px 0}.felt .seat{padding:4px 12px;font-size:14px}.felt .mid{margin:4px 0;min-height:112px}body.play .box{padding:12px 18px}body.play .box .hand{margin:4px 0}body.play .box p{margin-bottom:4px}
+body.play .felt{position:relative;height:max(430px,calc(100vh - 270px));max-height:600px;background:radial-gradient(ellipse,#2b6b47,#123322 75%);box-shadow:inset 0 0 40px #0009,0 10px 30px #0008;border-radius:200px;padding:0}
+body.play main{max-width:1150px!important}.felt .seat{position:absolute;min-width:145px;z-index:1}.felt .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);width:420px;min-height:0}.potl{font-size:20px;font-weight:700}
+.dl{display:inline-block;width:20px;border-radius:50%;background:#fff;color:#000;font-size:12px}.stk{font-weight:700;color:var(--a)}.say{min-height:22px;font-size:13px}
+.bd{display:inline-block;min-width:26px;border-radius:13px;color:#111;font-weight:700;text-align:center}.cats{display:flex;flex-wrap:wrap;gap:8px}#list button{margin-bottom:8px}.table{background:#1f3a2b;border-radius:28px;padding:16px;text-align:center}.table .hand,.table .row{justify-content:center}
+@media(max-width:899px){.pc{display:none}}
+.hrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.hrow span{flex:1}details summary{cursor:pointer}
+@media(orientation:portrait) and (max-width:899px){body.g main>div{display:none}body.g main::after{content:'Поверни телефон боком, чтобы играть';display:block;font-size:22px;text-align:center;padding:60px 10px}}
+@media(orientation:landscape) and (max-height:520px){body.play{padding-bottom:52px}body.play main{padding:0 6px}body.play .felt{height:250px;min-height:0;margin:4px 0;border-width:4px}.felt .c{width:27px;font-size:12px;border-radius:5px}.felt .c i{font-size:12px}.felt .hand{gap:3px;margin:1px 0}.felt .seat{min-width:96px;padding:1px 6px;font-size:11px;border-radius:12px}.felt .seat small{display:none}.felt .seat .c.back{display:none}.felt .mid>div:nth-child(2){display:none}summary{font-size:12px}.say{min-height:14px;font-size:10px}.felt .mid{width:220px;font-size:11px;transform:translate(-50%,-70%)}.potl{font-size:13px}.felt .chip{width:18px;height:18px;border-width:2px;font-size:8px}body.play .box{padding:6px 10px;border-radius:14px}body.play button{padding:5px 10px;font-size:12px}nav{padding:4px 6px}nav button{padding:6px 8px;font-size:12px}body.play .box p{font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>Покер с головой</h1><p class="m">Техасский холдем: от комбинаций до чтения соперника</p></header>
+<div id="toast"></div><nav></nav>
+<main></main>
+<script>
+const H=[
+['Роял-флеш','От десятки до туза одной масти.','Высшая рука, побить нельзя.','0,003%'],
+['Стрит-флеш','Пять подряд одной масти.','Стрит и флеш сразу. Выше тот, чья старшая карта больше.','0,03%'],
+['Каре','Четыре карты одного достоинства.','«Квадрат»: четыре одинаковых.','0,17%'],
+['Фулл-хаус','Сет плюс пара.','«Полный дом»: заняты все пять карт. Сначала сравнивают сет.','2,6%'],
+['Флеш','Пять карт одной масти, не подряд.','Важна масть, а не порядок. Сравнивают по старшей карте.','3,0%'],
+['Стрит','Пять подряд, масти разные.','Лесенка. Туз бывает сверху (10–A) или снизу (A–5).','4,6%'],
+['Сет','Три карты одного достоинства.','Сильнее всего, когда пара у тебя на руках: соперникам её не видно.','4,8%'],
+['Две пары','Две разные пары.','Сравнивают старшую пару, потом младшую, потом пятую карту.','23,5%'],
+['Пара','Две карты одного достоинства.','При равных парах решает старшая из остальных карт (кикер).','43,8%']];
+const rnd=n=>Math.random()*n|0,mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const ranks=n=>mix([2,3,4,5,6,7,8,9,10,11,12,13,14]).slice(0,n);
+const straight=a=>{const s=[...a].sort((x,y)=>x-y);return s[4]-s[0]==4||s.join()=='2,3,4,5,14'};
+function gen(k){
+const s=mix([0,1,2,3]),run=h=>[0,1,2,3,4].map(i=>h-i);
+if(k<2){const h=k?6+rnd(8):14;return run(h).map(r=>[r,s[0]])}
+if(k==5){return run(5+rnd(10)).map((r,i)=>[r,s[i%4]])}
+if(k==4){let a;do a=ranks(5);while(straight(a));return a.sort((x,y)=>y-x).map(r=>[r,s[0]])}
+const shape={2:[4,1],3:[3,2],6:[3,1,1],7:[2,2,1],8:[2,1,1,1]}[k];
+let a;do a=ranks(shape.length);while(k==8&&straight([a[0],...a]));
+return shape.flatMap((n,i)=>Array.from({length:n},(_,j)=>[a[i],s[(j+(n==1?i:0))%4]]))}
+const cards=h=>'<div class="hand">'+h.map(([r,s])=>{const v={1:'A',11:'J',12:'Q',13:'K',14:'A'}[r]||r;return `<div class="c ${s==1||s==2?'r':''}">${v}<i>${'♠♥♦♣'[s]}</i></div>`}).join('')+'</div>';
+let st={ok:0,all:0,w:[2,2,2,.7,.7,3,.8,.7,.7]};
+try{st=JSON.parse(localStorage.poker)||st}catch(e){}
+const save=()=>{try{localStorage.poker=JSON.stringify(st)}catch(e){}};
+const pick=()=>{let x=Math.random()*st.w.reduce((a,b)=>a+b);return st.w.findIndex(w=>(x-=w)<0)};
+const mark=(k,good)=>{st.all++;st.ok+=good;st.w[k]=good?Math.max(.4,st.w[k]*.7):st.w[k]+1.5;save()};
+const M=document.querySelector('main'),N=document.querySelector('nav');
+const box=(t,b)=>`<div class="box"><h3>${t}</h3>${b}</div>`,list=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const table=a=>'<table>'+a.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')+'</table>';
+
+const P=x=>x.split(' ').map(c=>['..23456789TJQKA'.indexOf(c[0]),'shdc'.indexOf(c[1])]),show=x=>cards(P(x));
+function combos(){M.innerHTML='<h2>Комбинации от сильной к слабой</h2><p class="m">Процент показывает, как часто рука получается из 7 карт, если дойти до конца.</p>'+H.map((h,i)=>box(`${i+1} место. ${h[0]}`,cards(gen(i))+`<p>${h[1]} ${h[2]}</p><p class="m">${h[3]}</p>`)).join('')+box('Когда получается стрит',`<p>Нужно 5 карт подряд. Берутся любые 5 из 7: твои 2 и 5 на столе.</p>${show('9s 8h 7d 6c 5s')}<p><b>Ждёшь карту с двух сторон.</b> Есть 6-7-8-9, подойдёт 5 или 10.</p>${show('9s 8h 7d 6c')}<p><b>Ждёшь «дырку».</b> Есть 5-6-8-9, нужна только семёрка.</p>${show('9s 8h 6d 5c')}<p><b>Не стрит:</b> по кругу через туза считать нельзя.</p>${show('Qs Kh Ad 2c 3s')}`)+box('Как запомнить порядок',list(['Верх: роял, стрит-флеш, каре. Это редкие монстры.','Середина: фулл-хаус, флеш, стрит. «Дом, масть, лесенка».','Низ: сет, две пары, пара. Считаем одинаковые: 3, 2+2, 2.','В игру идут лучшие 5 карт из 7. Масти между собой равны. При полном равенстве банк делят.']))}
+
+let mode=0,tm;
+function has(k,h){const c={},u={};h.forEach(([r,q])=>{c[r]=(c[r]||0)+1;(u[q]=u[q]||[]).push(r)});const n=Object.values(c),S=a=>{const x=new Set(a);if(x.has(14))x.add(1);return [1,2,3,4,5,6,7,8,9,10].some(l=>[0,1,2,3,4].every(i=>x.has(l+i)))},U=Object.values(u),p=n.filter(v=>v>1).length;
+return [U.some(a=>[10,11,12,13,14].every(r=>a.includes(r))),U.some(S),n.some(v=>v>3),n.some(v=>v>2)&&p>1,U.some(a=>a.length>4),S(Object.keys(c).map(Number)),n.some(v=>v>2),p>1,p>0][k]}
+function seven(k,yes){for(;;){let h=gen(k);if(!yes)h.splice(rnd(5),1);while(h.length<7){const c=[2+rnd(13),rnd(4)];if(!h.some(x=>x[0]==c[0]&&x[1]==c[1]))h.push(c)}if(has(k,h)==yes)return mix(h)}}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>{e.style.display='none';train()},1000)}
+function stop(){clearTimeout(tm);document.getElementById('toast').style.display='none'}
+function explain(k,h,yes){if(yes){for(let i=0;i<7;i++)for(let j=i+1;j<7;j++){const five=h.filter((_,x)=>x!=i&&x!=j);if(has(k,five))return `Комбинация есть, вот эти пять карт:${cards(five)}`}}
+const count=a=>a.reduce((o,x)=>(o[x]=(o[x]||0)+1,o),{}),suit=Math.max(...Object.values(count(h.map(c=>c[1])))),same=Object.values(count(h.map(c=>c[0]))).sort((a,b)=>b-a),v=new Set(h.map(c=>c[0]));if(v.has(14))v.add(1);
+const run=Math.max(...[1,2,3,4,5,6,7,8,9,10].map(l=>[0,1,2,3,4].filter(i=>v.has(l+i)).length));
+return `${H[k][0]}: ${H[k][1]} Здесь этого нет. `+(k==4?`Одной масти максимум ${suit}, а нужно 5.`:k==5?`Из пяти карт подряд набирается только ${run}.`:k<2?`Одной масти максимум ${suit}, и нужных пяти подряд среди них нет.`:`Больше всего одинаковых по достоинству: ${same[0]}. Пар и наборов: ${same.filter(x=>x>1).length}.`)}
+function stay(html){const d=document.createElement('div');d.innerHTML=`<div style="margin:14px 0">${html}</div><button class="on">Дальше</button>`;q.append(d);d.querySelector('button').onclick=train;d.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function train(){
+M.innerHTML=`<h2>Тренажёр</h2><p class="m">Верно ${st.ok} из ${st.all}. Где ошибаешься, то выпадает чаще.</p><div class="hand">${['Есть или нет','Что за рука','Что сильнее','По порядку','Какое место'].map((n,i)=>`<button class="${i==mode?'on':''}" data-m="${i}">${n}</button>`).join('')}</div><div class="box" id="q"></div><button id="reset">Сбросить прогресс</button>`;
+M.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stop();mode=+b.dataset.m;train()});
+reset.onclick=()=>{stop();st={ok:0,all:0,w:[2,2,2,.7,.7,3,.8,.7,.7]};save();train()};
+const k=pick();
+if(mode==0){const yes=Math.random()<.5,h=seven(k,yes);ask(`Можно здесь собрать: ${H[k][0]}?`,'<p class="m">Твои карты</p>'+cards(h.slice(0,2))+'<p class="m">На столе</p>'+cards(h.slice(2)),[['Да',yes],['Нет',!yes]],k,()=>explain(k,h,yes));return}
+if(mode==3){const set=mix([0,1,2,3,4,5,6,7,8]).slice(0,5),right=[...set].sort((a,b)=>a-b);let n=0;
+q.innerHTML='<h3>Нажимай от сильной к слабой</h3><div class="opts">'+set.map(i=>`<button data-i="${i}">${H[i][0]}</button>`).join('')+'</div>';
+const bs=q.querySelectorAll('[data-i]');bs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i,r=right[n];if(i!=r){b.classList.add('no');mark(r,0);bs.forEach(x=>x.disabled=true);stay(`Сейчас надо было нажать «${H[r][0]}» (${r+1} место): ${H[r][1]}${cards(gen(r))}А «${H[i][0]}» слабее, это ${i+1} место.`);return}b.className='ok';b.disabled=true;b.textContent=`${++n}. ${H[i][0]}`;if(n==5){mark(i,1);toast('Порядок собран.')}});return}
+if(mode==2){let o;do o=rnd(9);while(o==k);const win=Math.min(k,o),lose=Math.max(k,o),two=mix([k,o]).map(i=>[cards(gen(i)),i==win,i]);
+ask('Какая рука побеждает?','',two,k,()=>`Побеждает ${H[win][0]} (${win+1} место): ${H[win][1]} Игрок выбрал ${H[lose][0]} (${lose+1} место): ${H[lose][1]} Чем меньше номер места, тем сильнее.`);return}
+const ids=mix([k,...mix([0,1,2,3,4,5,6,7,8].filter(i=>i!=k)).slice(0,3)]);
+ask(mode==4?`Какое место: ${H[k][0]}?`:'Что это за комбинация?',cards(gen(k)),ids.map(i=>[mode==4?`${i+1} место`:H[i][0],i==k,i]),k,i=>mode==4?`${H[k][0]} стоит на ${k+1} месте. На ${i+1} месте другая рука: ${H[i][0]}. ${k?`Сразу сильнее: ${H[k-1][0]}. `:''}${k<8?`Сразу слабее: ${H[k+1][0]}.`:''}`:`Это ${H[k][0]}: ${H[k][1]} А ${H[i][0]} выглядит так: ${H[i][1]}${cards(gen(i))}`)}
+function ask(title,top,opts,k,why){q.innerHTML=`<h3>${title}</h3>${top}<div class="opts">${opts.map(o=>`<button>${o[0]}</button>`).join('')}</div>`;
+const bs=q.querySelectorAll('.opts button');bs.forEach((b,i)=>b.onclick=()=>{const good=opts[i][1];mark(k,good?1:0);bs.forEach((x,j)=>{x.disabled=true;if(opts[j][1])x.className='ok'});if(good)toast('Верно.');else{b.className='no';stay(why(opts[i][2]))}})}
+
+const hands=a=>a.map(([t,h,d])=>box(t,h.split(',').map(show).join('')+`<p class="m">${d}</p>`)).join('');
+function rules(){M.innerHTML='<h2>Как идёт игра</h2>'+table([['Блайнды','Обязательные ставки до раздачи карт. Их платят два человека слева от раздающего, чтобы в банке было за что бороться. Один платит маленькую, другой вдвое больше.'],['Начало','У каждого 2 свои карты, на столе пусто.'],['Три карты','Выкладывают 3 общие карты (их называют «флоп»).'],['Четвёртая карта','Ещё одна общая.'],['Пятая карта','Последняя.'],['Вскрытие','Показываете карты, лучшие 5 забирают банк (все поставленные фишки).']])+'<p>После каждого этапа все по очереди делают ставки.</p><h2>Что можно сделать в свой ход</h2>'+table([['Фолд (пас)','Сбросить карты.'],['Чек','Ничего не ставить и передать ход, если до тебя никто не ставил.'],['Колл','Поставить столько же, сколько соперник.'],['Бет','Поставить первым.'],['Рейз','Поднять чужую ставку.'],['Олл-ин','Поставить все свои фишки.']])+'<h2>Где ты сидишь</h2>'+table([['Ходишь первым','Игрок ещё не знает, что сделают другие. Играй только сильные карты.'],['Ходишь в середине','Можно чуть больше рук.'],['Раздающий (баттон)','Лучшее место: после первых трёх карт ходишь последним и видишь всех.']])}
+function strategy(){M.innerHTML='<h2>С какими картами играть</h2>'+hands([['Всегда поднимай ставку','As Ah,Ks Kh,As Ks,Ad Kc','Крупные пары и туз с королём.'],['Обычно играй','Ts Th,Ad Qc,Ks Qs','Пары поменьше и крупные картинки.'],['Только если ходишь поздно','5s 5h,Jh Th,Ah 6h','Мелкие пары, соседние карты одной масти, туз с мелкой одной масти.'],['Выбрасывай','7s 2h,Jd 4c,9s 3h','Далеко друг от друга и разные масти: почти ничего не соберёшь.']])+'<h2>Как выигрывать</h2>'+box('Просто запомни',list(['Играй мало рук, но смело.','С сильной рукой ставь примерно половину банка или больше, чтобы тебе доплачивали.','Блефуй редко и против одного человека.','Кто всегда уравнивает, того не обмануть. Кто часто пасует, на того дави.','Не пытайся срочно отыграться.']))+box('Стоит ли доплачивать',`<p>Посчитай карты, которые тебе помогут. Умножь на 2: это примерный процент на следующую карту.</p>${table([['Ждёшь масть','9 карт, около 18%'],['Стрит с двух сторон','8 карт, около 16%'],['Стрит в дырку','4 карты, около 8%']])}<p>Банк 100, соперник поставил 50. Игрок платит 50, а всего станет 200. Это четверть, 25%. Если твой шанс больше, доплачивай.</p>`)}
+
+function face(){M.innerHTML='<h2>Покер-фейс</h2>'+box('Как не выдать себя',list(['Делай всё одинаково: смотри карты, думай и ставь в одном темпе.','Выбери точку на столе и смотри туда после ставки.','Руки положи спокойно, дыши медленно.','Заранее реши, что молчишь в раздаче, и держись этого всегда.','Смотри свои карты только в свой ход и запоминай с первого раза.','Нейтральное расслабленное лицо лучше каменного.']))+box('Как читать других',list(['Сначала запомни, как человек ведёт себя обычно. Важны отклонения.','Дрожащие руки часто значат сильную руку, это волнение.','Показная уверенность иногда скрывает слабость, показное расстройство силу.','Ставки говорят больше лица: кто весь круг молчал и вдруг резко повысил, чаще силён.','Ни один признак не гарантия. Проверяй на вскрытиях.']))}
+
+const S=[
+['As Ah','','До тебя один игрок поднял ставку.','Поднять ещё','Просто уравнять','Сбросить','Два туза это лучшее начало. Увеличивай банк.'],
+['7s 2h','','Игрок ходит одним из первых.','Сбросить','Уравнять','Поднять','Худшие карты и плохое место.'],
+['Ad 9c','','Все до тебя спасовали, ты раздающий.','Поднять','Сбросить','Просто уравнять','Туз и хорошее место: можно забрать обязательные ставки сразу.'],
+['Ks Kh','Ad 7c 2s','Соперник крупно поставил.','Осторожно: уравнять или сбросить','Сразу всё поставить','','У него может быть туз, тогда его пара старше.'],
+['5s 5h','5d 9c Ks','Игрок ходит первым после трёх карт на столе.','Набирать банк ставками','Сбросить','','У тебя сет, и он хорошо спрятан.'],
+['Ah 7h','Kh 2h 9s','Банк 100, соперник ставит все свои 30.','Уравнять','Сбросить','','Платишь 30 из 160, это 19%. Масть придёт примерно в 35%.'],
+['9s 8h','6d 5c Ks 2h','Банк 100, ставка 100. Осталась одна карта.','Сбросить','Уравнять','','Нужна только семёрка, шанс около 9%, а платить треть.'],
+['Ks Qd','Kh 7h 4h 2h','Соперник крупно ставит.','Скорее сбросить','Всё поставить','','Любая черва у него даёт флеш.'],
+['Js Td','Qh 9c 2s','Соперник поставил совсем мало.','Уравнять','Сбросить','','Стрит с двух сторон: подойдут 8 и король.'],
+['4c 3d','As Kh 9s 8d Jc','Соперник всегда уравнивает. У тебя ничего.','Не ставить','Крупно блефовать','','Такого не выгнать блефом.'],
+['Ac Ad','8h 9h Th','Двое соперников поставили всё.','Скорее сбросить','Уравнять','','На таком столе у кого-то легко стрит или флеш.'],
+['Qs Qh','7d 4c 2s','Соперник уравнивал, теперь твой ход.','Поставить','Пропустить','','Твоя пара старше стола, пусть платит.'],
+['8s 8h','8d 3c 3s','Соперник ставит.','Уравнять или поднять','Сбросить','','У тебя фулл-хаус.'],
+['Ah Kd','Qs 7c 2h','Соперник крупно ставит, а у тебя пока ничего.','Сбросить','Всё поставить','','Крупные карты без пары пока не комбинация.'],
+['6h 7h','8h 9h 2c','Соперник ставит немного.','Уравнять или поднять','Сбросить','','Ждёшь и масть, и стрит: очень много нужных карт.'],
+['2s 2h','','Перед тобой большой подъём и ещё олл-ин.','Сбросить','Уравнять','','Мелкая пара слаба против таких ставок.'],
+['As 5d','Ac Kh Qs','Соперник много раз поднимает.','Осторожно, скорее сбросить','Всё поставить','','У тебя туз с мелкой картой. У него, вероятно, старше.'],
+['Kc Jc','Ac 9c 4c','Соперник ставит.','Поднять','Сбросить','','Уже флеш с тузом, сильнее масти не бывает.'],
+['Ts 9s','Th 9d 2c','Соперник ставит половину банка.','Поднять','Сбросить','','Две пары: бери деньги, пока стол не стал опаснее.'],
+['Qd Jd','','Никто не поднимал, ты ходишь в конце.','Играть','Сбросить','','Соседние картинки одной масти дают много возможностей.']];
+const add=(h,t,d,a,b,c,why)=>S.push([h,t,d,a,b,c,why]);
+[['As Ah','Ks Kd','Qh Qc','Js Jd','Ah Kh','As Kd'],['7s 2h','8d 3c','9s 4h','Jd 2c','Tc 3h','6s 2d']].forEach((g,bad)=>g.forEach(h=>['Игрок ходит первым.','Все спасовали, ты раздающий.'].forEach(d=>bad?add(h,'',d,'Сбросить','Поднять','Уравнять','Карты далеко друг от друга и разных мастей. Даже хорошее место их не спасает.'):add(h,'',d,'Поднять','Сбросить','Просто уравнять','Это одна из сильнейших стартовых рук. Поднимай.'))));
+['5s 5h','Jh Th','Ah 6h','9c 8c'].forEach(h=>{add(h,'','Игрок ходит первым, за столом много людей.','Сбросить','Поднять','','Средняя рука. С ранним ходом после тебя слишком много соперников.');add(h,'','Все спасовали, ты раздающий.','Поднять','Сбросить','','Для позднего хода рука хорошая: соперников мало, ты видишь их решения.')});
+[['Ah 7h','Kh 2h 9s',9],['Qc Jc','8c 3c 2d',9],['Js Td','Qh 9c 2s',8],['8h 7d','6s 5c Kd',8],['9s 8h','6d 5c Ks',4],['Ad Kc','Qs Jh 4d',4]].forEach(([h,t,o])=>[5,15,50,100].forEach(x=>{const need=Math.round(x/(100+2*x)*100),call=o*2>need,name=o==9?'нужной масти':o==8?'карты на стрит с двух сторон':'одной карты в середину или с краю стрита';add(h,t,`Банк 100, соперник ставит ${x}. Решай только по шансу на следующую карту.`,call?'Уравнять':'Сбросить',call?'Сбросить':'Уравнять','',`Игрок ждёт ${name}: ${o} подходящих карт, это около ${o*2}%. Для выгоды нужно больше ${need}%.`)}));
+[['Ks Qd','Kh 7c 2s','пара королей, старшая на столе'],['7s 7h','7d Qc 2s','сет'],['Ah Kh','Qh 7h 2h','флеш с тузом'],['9d 8c','7s 6h 5d','стрит'],['Ac Jd','As Jh 4c','две старшие пары'],['Ts Th','Td 4s 4h','фулл-хаус'],['Qs Qd','Qh Qc 3s','каре'],['As Ad','9c 5d 2h','пара тузов, выше любой карты стола']].forEach(([h,t,w])=>add(h,t,'Соперник пропустил ход.','Поставить','Пропустить ход','',`У тебя ${w}. Ставь, чтобы получить фишки с рук послабее.`));
+[['2s 2h','Ac Kd Qs','на столе три старшие карты, любая из них даёт пару сильнее твоей'],['Ah 3d','As Ks Qs','три пики и картинки: легко флеш, стрит или туз с лучшей второй картой'],['Jc Jd','Ah Kh Qc','туз, король и дама бьют твоих валетов'],['8s 7s','Ad 8h Ac','пара тузов на столе, у соперника может быть третий'],['Kd Kc','9h Th Jh','три черви подряд: возможны флеш и стрит'],['5h 4h','5c Ks Ad','твоя пара самая младшая'],['Qd Tc','9s 9h 9d','сет лежит на столе, а твои боковые карты не старшие'],['As 2c','Ah Jd Ts','пара тузов со слабой второй картой']].forEach(([h,t,w])=>add(h,t,'Соперник ставит весь банк.','Сбросить','Уравнять','Поставить всё',`Опасно: ${w}. Большая ставка обычно значит силу.`));
+[['7c 2d','As Kh 9s'],['4s 3s','Ad Qh 8c'],['Jh 5c','Kd 9s 2h'],['6d 2s','Qc Jh 8d'],['Th 4d','As Ac 7s'],['8c 3h','Kc Qd 5s'],['9d 2h','Ah 7c 6s'],['5s 3c','Kh Jc Td']].forEach(([h,t])=>add(h,t,'Соперник крупно ставит.','Сбросить','Уравнять','Поставить всё','У тебя нет ни своей пары, ни хорошего ожидания. Не плати.'));
+mix(S);
+let n=0;
+function cases(){const [h,t,d,a,b,c,why]=S[n];M.innerHTML=`<h2>Ситуации</h2><p class="m">${n+1} из ${S.length}</p><div class="box" id="q"><p class="m">Твои карты</p>${show(h)}${t?'<p class="m">На столе</p>'+show(t):''}<h3>${d}</h3><div class="opts"></div><div id="f"></div></div>`;
+const o=q.querySelector('.opts');mix([a,b,c].map((x,i)=>[x,!i]).filter(x=>x[0])).forEach(([x,good])=>{const e=document.createElement('button');e.textContent=x;e.dataset.g=+good;o.append(e);e.onclick=()=>{[...o.children].forEach(y=>{y.disabled=true;if(+y.dataset.g)y.className='ok'});if(!good)e.className='no';f.innerHTML=`<p style="margin:12px 0">${why}</p><button class="on">Следующая</button>`;f.querySelector('button').onclick=()=>{n=(n+1)%S.length;cases()};f.scrollIntoView({block:'nearest',behavior:'smooth'})}})}
+
+const NM=['Старшая карта','Пара','Две пары','Сет','Стрит','Флеш','Фулл-хаус','Каре','Стрит-флеш'],ST=['Пока на столе пусто','Когда на столе 3 карты','Когда на столе 4 карты','Когда на столе 5 карт'],LV=['Новичок','Средний','Сильный'];
+function ev(c){const n={},su=[[],[],[],[]];c.forEach(([r,s])=>{n[r]=(n[r]||0)+1;su[s].push(r)});
+const run=a=>{const x=new Set(a);if(x.has(14))x.add(1);for(let h=14;h>4;h--)if([0,1,2,3,4].every(i=>x.has(h-i)))return h;return 0},sc=(k,a)=>[0,1,2,3,4].reduce((v,i)=>v*15+(a[i]||0),k);
+const fl=su.find(a=>a.length>4);if(fl&&run(fl))return sc(8,[run(fl)]);
+const g=Object.keys(n).map(Number).sort((a,b)=>n[b]-n[a]||b-a),rest=k=>g.slice(k).sort((a,b)=>b-a),m=n[g[0]],m2=n[g[1]];
+if(m==4)return sc(7,[g[0],rest(1)[0]]);if(m==3&&m2>1)return sc(6,g);if(fl)return sc(5,fl.sort((a,b)=>b-a));const s=run(g);if(s)return sc(4,[s]);
+if(m==3)return sc(3,[g[0],...rest(1)]);if(m==2&&m2==2)return sc(2,[g[0],g[1],rest(2)[0]]);if(m==2)return sc(1,[g[0],...rest(1).slice(0,3)]);return sc(0,rest(0))}
+const cat=v=>Math.floor(v/759375);
+const pre=([a,b])=>{const h=Math.max(a[0],b[0]),l=Math.min(a[0],b[0]);return h==l?.5+h/28:(h+l/2)/28+(a[1]==b[1]?.06:0)+(h-l<3?.05:0)-(h-l>5?.07:0)};
+const deck=()=>mix([...Array(52)].map((_,i)=>[2+i%13,i/13|0]));
+function equity(h,b,opp,it){const used=new Set([...h,...b].map(String)),d=deck().filter(c=>!used.has(String(c)));let w=0;
+for(let t=0;t<it;t++){mix(d);let i=0;const hs=opp.map(min=>{let c,k=0;do{c=[d[i++],d[i++]]}while(pre(c)<min&&++k<5);return c}),bd=b.concat(d.slice(i,i+5-b.length)),me=ev(h.concat(bd)),best=Math.max(...hs.map(x=>ev(x.concat(bd))));w+=me>best?1:me==best?.5:0}return w/it}
+let G,root,wake;
+const sleep=t=>new Promise(r=>setTimeout(r,window.FAST?1:t));
+const live=()=>G.p.filter(p=>!p.out),pot=()=>G.p.reduce((a,p)=>a+p.total,0);
+const chips=v=>{let o='';for(const c of[50,25,5,1]){const n=v/c|0;v%=c;if(n)o+=`<span class="chip k${c}">${c}</span>×${n} `}return o};
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch(e){return d}},keep=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}};
+function setup(){document.body.classList.remove('play');let n=3,lv=[1,1,2,2];const sv=load('pk'),hi=load('pkh',[]);
+const paint=()=>{root.innerHTML=`<h2>Игра против ботов</h2>${sv?'<button class="on" id="res">Продолжить сохранённый матч</button>':''}<div class="box"><p>Соперников</p><div class="hand" id="nb">${[1,2,3,4].map(i=>`<button class="${i==n?'on':''}">${i}</button>`).join('')}</div><p>Сложность каждого (нажми, чтобы сменить)</p><div class="hand">${lv.slice(0,n).map((l,i)=>`<button class="bl">Бот ${i+1}: ${LV[l]}</button>`).join('')}</div><button class="on" id="go">Начать новый матч</button></div>${hi.length?'<div class="box"><h3>История матчей</h3>'+hi.map((h,i)=>`<div class="hrow"><span>${h.d}: точность ${h.acc}%, фишки ${h.st}${h.hands?'':' (старая запись, открыть нельзя)'}</span>${h.hands?`<button class="op" data-i="${i}">Открыть</button>`:''}<button class="del" data-i="${i}">Удалить</button></div>`).join('')+'<button id="clr">Очистить всю историю</button></div>':''}`;
+root.querySelectorAll('.op').forEach(b=>b.onclick=()=>review(hi[b.dataset.i]));root.querySelectorAll('.del').forEach(b=>b.onclick=()=>{hi.splice(b.dataset.i,1);keep('pkh',hi);paint()});
+const clr=root.querySelector('#clr');if(clr)clr.onclick=()=>{if(clr.dataset.sure){hi.length=0;keep('pkh',hi);paint()}else{clr.dataset.sure=1;clr.textContent='Точно удалить всё? Нажми ещё раз'}};
+root.querySelectorAll('#nb button').forEach((b,i)=>b.onclick=()=>{n=i+1;paint()});root.querySelectorAll('.bl').forEach((b,i)=>b.onclick=()=>{lv[i]=(lv[i]+1)%3;paint()});
+if(sv)root.querySelector('#res').onclick=()=>{G=sv;document.body.classList.add('play');G.turn=-1;between(false)};
+root.querySelector('#go').onclick=()=>{G={dealer:rnd(n+1),hands:[],folds:0,faced:0,bluff:0,board:[],p:[...Array(n+1)].map((_,i)=>({name:i?'Бот '+i:'Игрок',lv:i?lv[i-1]:1,agg:Math.random()*.3-.15,tilt:0,stack:500,total:0,bet:0,fold:false,hole:[]}))};document.body.classList.add('play');deal()}};paint()}
+function between(open){const over=!G.p[0].stack||G.p.filter(p=>p.stack).length<2;draw(`<p>${G.msg||''}</p>${over?'<b>Матч окончен.</b> ':'<button class="on" id="nx">Следующая раздача</button> '}<button id="rv">Разобрать</button> <button id="mn">Сохранить и выйти</button>`,open);
+if(!over)root.querySelector('#nx').onclick=deal;root.querySelector('#rv').onclick=()=>review();root.querySelector('#mn').onclick=()=>{keep('pk',G);setup()}}
+const POS=[[],[[50,0]],[[25,0],[75,0]],[[6,30],[50,0],[94,30]],[[6,40],[29,0],[71,0],[94,40]]];
+function draw(ctrl='',open){const s=G.p.map((p,i)=>{if(i&&p.out)return'';const at=i?POS[G.p.length-1][i-1]:[50,100];return`<div class="seat ${G.turn==i?'turn':''} ${p.fold||p.out?'dim':''}" style="left:${at[0]}%;top:${at[1]}%;transform:translate(-${at[0]}%,-${at[1]}%)"><b>${p.name}</b>${G.dealer==i?' <span class="dl">D</span>':''}${i?` <small>${LV[p.lv]}</small>`:''}${p.out?'<p>выбыл</p>':!i||open?cards(p.hole):'<div class="hand"><div class="c back"></div><div class="c back"></div></div>'}<div class="stk">${p.stack}</div><div class="say">${p.say||''}${p.bet?' · '+p.bet:''}</div></div>`});
+root.innerHTML=`<div class="felt">${s.join('')}<div class="mid">${pot()?`<div class="potl">Банк ${pot()}</div>`:""}<div>${chips(pot())}</div>${cards(G.board||[])}</div></div><div class="box">${ctrl}</div>`}
+function commit(p,x){x=Math.min(x,p.stack);p.stack-=x;p.bet+=x;p.total+=x;if(!p.stack)p.allin=true}
+async function deal(){const d=deck();G.p.forEach(p=>{p.out=!p.stack;Object.assign(p,{fold:p.out,allin:false,total:0,bet:0,say:'',rng:0,hole:p.out?[]:[d.pop(),d.pop()]})});
+const next=i=>{do i=(i+1)%G.p.length;while(G.p[i].out);return i};
+G.dealer=next(G.dealer);G.board=[];G.msg='';const two=live().length==2,sb=two?G.dealer:next(G.dealer),bb=next(sb),rec={moves:[],n:G.hands.length+1};
+commit(G.p[sb],5);commit(G.p[bb],10);
+for(let st=0;st<4;st++){if(st){G.p.forEach(p=>{p.bet=0;p.say=''});G.board.push(...d.splice(0,st==1?3:1))}
+let cur=st?0:10,min=10,raises=0,i=st?G.dealer:bb;const acted=new Set();
+for(;;){if(G.p.filter(p=>!p.fold).length<2)break;const can=G.p.filter(p=>!p.fold&&!p.allin);if(!can.some(p=>p.bet<cur)&&(can.length<2||can.every(p=>acted.has(p))))break;
+i=next(i);const p=G.p[i];if(p.fold||p.allin||(acted.has(p)&&p.bet>=cur))continue;
+G.turn=i;const call=Math.min(cur-p.bet,p.stack),max=p.bet+p.stack,low=Math.min(cur+min,max),canR=max>cur&&G.p.some(o=>o!=p&&!o.fold&&!o.allin);
+let a;if(i){draw(p.name+' думает…');a=bot(p,st,call,cur,low,max,canR,raises);await sleep(a.hard?1500:500)}else a=await human(call,cur,low,max,canR);
+if(!i){rec.moves.push({trail:(rec.acts||[]).slice(-8),foes:G.p.filter(o=>o!=p&&!o.fold).map(o=>({name:o.name,hole:o.hole,say:o.say})),st,hole:p.hole,board:[...G.board],pot:pot(),call,stack:p.stack,a:a.a,size:a.a=='r'?a.to-p.bet:0,opp:G.p.filter(o=>o!=p&&!o.fold).map(o=>o.rng),log:G.p.slice(1).filter(o=>o.say&&!o.out).map(o=>o.name+': '+o.say)});if(call){G.faced++;if(a.a=='f')G.folds++}}
+acted.add(p);if(a.a=='f'){p.fold=true;p.say='пас'}else if(a.a=='r'&&canR){const to=Math.min(Math.max(a.to,low),max);min=Math.max(min,to-cur);cur=to;raises++;commit(p,to-p.bet);p.rng=Math.min(.75,Math.max(p.rng,.45)+.07);p.say=(p.allin?'ва-банк ':'поднял до ')+to;acted.clear();acted.add(p)}else{commit(p,call);p.say=call?'уравнял':'пропустил';if(call>20)p.rng=Math.max(p.rng,.45)}(rec.acts=rec.acts||[]).push(ST[st]+': '+p.name+' '+p.say)}
+if(G.p.filter(p=>!p.fold).length<2)break}
+G.turn=-1;const inn=G.p.filter(p=>!p.fold),show=inn.length>1,before=G.p[0].total,won=G.p.map(()=>0);
+let prev=0;for(const lvl of[...new Set(G.p.map(p=>p.total).filter(x=>x))].sort((a,b)=>a-b)){const part=G.p.reduce((a,p)=>a+Math.max(0,Math.min(p.total,lvl)-prev),0);let el=inn.filter(p=>p.total>=lvl);if(!el.length)el=G.p.filter(p=>p.total>=lvl);
+const sc=el.map(p=>show?ev(p.hole.concat(G.board)):0),best=Math.max(...sc),w=el.filter((_,k)=>sc[k]==best);w.forEach((p,k)=>won[G.p.indexOf(p)]+=(part/w.length|0)+(k<part%w.length));prev=lvl}
+G.p.forEach((p,k)=>{p.stack+=won[k];p.tilt=p.total-won[k]>100?3:Math.max(0,p.tilt-1)});if(show&&!G.p[0].fold&&rec.moves.some(m=>m.a=='r')&&cat(ev(G.p[0].hole.concat(G.board)))<1)G.bluff++;
+G.msg=inn.map(p=>[p,G.p.indexOf(p)]).filter(([p,k])=>won[k]).map(([p,k])=>`${p.name} забирает ${won[k]}${show?' ('+NM[cat(ev(p.hole.concat(G.board)))]+')':''}`).join(', ');
+Object.assign(rec,{net:won[0]-before,end:G.msg,board:[...G.board],opp:G.p.slice(1).filter(p=>!p.out).map(p=>({name:p.name,hole:p.hole,fold:p.fold}))});G.hands.push(rec);
+G.p.forEach(p=>{p.total=0;p.bet=0});const nm=p=>NM[cat(ev(p.hole.concat(G.board)))].toLowerCase(),wins=G.p.filter((p,k)=>won[k]);
+G.msg=wins.map(p=>`${p.name} забирает ${won[G.p.indexOf(p)]}: ${show?'лучшая комбинация, '+nm(p):'все остальные сбросили карты (у победителя '+nm(p)+')'}`).join('. ')+(G.p[0].hole.length?`. У тебя: ${nm(G.p[0])}${G.p[0].fold?', но ты сбросил':''}.`:'.');
+rec.end=G.msg;G.p.forEach(p=>{if(!p.out)p.say=nm(p)+(p.fold?' (сбросил)':'')});keep('pk',G);between(true)}
+function bot(p,st,call,cur,low,max,canR,raises){const L=p.lv,o=G.p.filter(x=>x!=p&&!x.fold),P=pot();
+const range=o.map(x=>L<2?(L?x.rng*.6:0):x==G.p[0]?x.rng*Math.max(.3,1-G.bluff*.25):x.rng);
+let e=equity(p.hole,G.board,range,[150,600,1500][L])+(Math.random()-.5)*([.24,.09,.03][L]+(p.tilt?.14:0));
+const r=e*(o.length+1),odds=call/(P+call),folder=L==2&&G.faced>5&&G.folds/G.faced>.5,sus=L&&G.bluff>0?.05*Math.min(3,G.bluff):0,hard=call>20&&Math.abs(e-odds)<.1;
+const bluff=Math.random()<[.04,.08,.09][L]+p.agg/3+(folder?.12:0);
+const raise=f=>{let to=cur+Math.max(10,Math.round((P+call)*f/5)*5);to=Math.min(Math.max(to,low),max);if(to>max*.6&&e<.72)return{a:'c',hard};return{a:'r',to,hard}};
+if(L&&st&&st<3&&e>.82&&Math.random()<.35)return{a:'c'};
+if(canR&&raises<3&&r>[1.8,1.5,1.38][L]-p.agg&&(raises<2||e>.7))return raise(.4+Math.random()*.6);
+if(canR&&!call&&L&&st&&r>(L==2?1.18:1.34))return raise(L==2?.65:.5);
+if(canR&&!call&&bluff&&o.length<3)return raise(.4+Math.random()*.4);
+if(canR&&L==2&&st&&raises<1&&o.length<2&&e>.3&&e<.45&&Math.random()<.12)return raise(.7);
+if(!call)return{a:'c'};
+if(!st&&call<=10&&pre(p.hole)>[.3,.43,.4][L]-p.agg/3)return{a:'c'};
+let need=odds+[-.1,.01,.03][L]-sus-p.agg/4-(p.tilt?.08:0);if(call>=p.stack)need=Math.max(need,[.4,.46,.48][L]-sus-(Math.random()<.15?.15:0));
+return{a:e>need?'c':'f',hard}}
+function human(call,cur,low,max,canR){return new Promise(res=>{let to=low;const big=Math.min(max,Math.max(low,cur+pot()+call));
+draw(`<p><b>Твой ход.</b> ${call?'Чтобы остаться, доложи '+call:'Ставить не обязательно'}</p><div class="hand"><button id="f">Сбросить</button><button class="on" id="c">${call?'Уравнять '+call:'Пропустить'}</button>${canR?`<button data-go="${low}">Немного: ${low}</button>${big>low?`<button data-go="${big}">Побольше: ${big}</button>`:''}${max>big?`<button data-go="${max}">Всё: ${max}</button>`:''}`:''}</div>${canR?`<details><summary>Своя сумма фишками</summary><div class="hand">${[1,5,25,50].map(v=>`<button data-v="${v}">+<span class="chip k${v}">${v}</span></button>`).join('')}<button id="z">Заново</button><button class="on" id="r"></button></div></details>`:''}`);
+const $=q=>root.querySelector(q),up=()=>{if(canR)$('#r').textContent='Поставить до '+to};up();
+$('#f').onclick=()=>res({a:'f'});$('#c').onclick=()=>res({a:'c'});if(!canR)return;$('#r').onclick=()=>res({a:'r',to});$('#z').onclick=()=>{to=low;up()};
+root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>res({a:'r',to:+b.dataset.go}));
+root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{to=Math.min(max,to+ +b.dataset.v);up()})})}
+const MK=[['‼','Великолепно','Прекрасный ход','#2ed3c0'],['!','Отлично','Ход хороший, но требует внимания','#5fd08a'],['✓','Хорошо','Хороший ход, но можно и лучше','#a8cf6a'],['<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.5" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1v14"/></svg>','Чтение','Понял соперника и переиграл его','#6ab4ff'],['?!','Странно','Не ошибка и неплохо, но можно лучше','#f2d45c'],['?','Ошибка','Можно было намного лучше','#ff9f4a'],['??','Грубая ошибка','Так делать не надо было','#ff6b6b']];
+const badge=i=>`<span class="bd" style="background:${MK[i][3]}">${MK[i][0]}</span>`,ACT={f:'сбросить',c:'уравнять или пропустить',r:'поставить или поднять'};
+function judge(m){const n=m.foes.length,e=equity(m.hole,m.board,m.opp,1500),P=m.pot,C=m.call,need=C/(P+C),strong=e>Math.min(.72,1.45/(n+1));
+const power=h=>m.board.length?ev(h.concat(m.board)):pre(h),me=power(m.hole),ahead=m.foes.every(f=>power(f.hole)<=me),made=m.board.length&&cat(me)>0;
+const evr=x=>{const fold=Math.pow(Math.min(.65,x/(P+x)),n);return fold*P+(1-fold)*(e*.8*(P+2*x)-x)};
+const opts=[['Сбросить',0],[C?'Уравнять':'Пропустить',e*(P+C)-C]];if(m.stack>C)[.5,1].forEach(k=>{const x=Math.min(m.stack,C+Math.max(10,Math.round((P+C)*k/5)*5));opts.push([`Поставить ${x}`,evr(x)])});
+let best=strong?'r':!C?'c':e>need?'c':'f',loss=0,why=`Шанс выиграть был около ${Math.round(e*100)}% соперников за столом: ${n}.${C?` Чтобы уравнять с выгодой, нужно ${Math.round(need*100)}%.`:''}`;
+if(m.a=='f'){if(!C){loss=.2;why+=' Можно было бесплатно пропустить, сбрасывать незачем.'}else if(e>need)loss=(e*(P+C)-C)/(P+C)}
+else if(m.a=='c'){if(C&&e<need)loss=(C-e*(P+C))/(P+C);else if(strong&&m.stack>C){loss=Math.min(.2,(e-.4)/2);why+=' С такой сильной рукой ставка принесла бы больше фишек.'}}
+else{const k=m.size/(P||1);if(e<1/(n+1)){loss=Math.min(.6,(1/(n+1)-e)*Math.min(2,k));why+=' Это блеф: чем больше соперников и ставка, тем он опаснее.'}else if(strong&&k<.33){loss=.08;why+=' Ставка мала для сильной руки, ставь от половины банка.'}else if(k>2&&e<.8){loss=.16;why+=' Слишком крупно: слабые руки уйдут, останутся сильные.'}}
+const big=C>=40||m.size>=40;let g=null;
+if(loss<.25&&C>=20&&((m.a=='f'&&!ahead&&made)||(m.a=='c'&&ahead&&big&&cat(me)<2&&m.board.length))){g=3;why+=m.a=='f'?` Как читалось: соперник заставил тебя доплачивать ${C} при банке ${P}. Это сигнал силы, ты поверил и сбросил готовую комбинацию. Он и правда был впереди.`:` Как читалось: соперник давил ставкой ${C}, а ты не поверил и уравнял со скромной рукой. Игрок и правда был не слабее.`}
+else if(loss>=.3)g=6;else if(loss>=.14)g=5;else if(loss>=.07)g=4;else if(loss>=.03)g=2;else if(big)g=0;else if(C||m.a=='r')g=1;
+return{g,why,best,opts,ahead}}
+function review(old){document.body.classList.remove('play');root.innerHTML='<h2>Считаю разбор…</h2>';setTimeout(()=>{const list=[],c=MK.map(()=>0);
+const hands=old?old.hands:G.hands;hands.forEach(h=>h.moves.forEach(m=>{const j=m.j||(m.j=judge(m));if(j.g!=null){c[j.g]++;list.push({h,m,j})}}));
+const acc=list.length?Math.round(list.reduce((a,x)=>a+[100,90,75,100,55,25,0][x.j.g],0)/list.length):100;
+const chip=old?old.st:G.p[0].stack;if(!old&&hands.length){const id=G.hid||(G.hid=Date.now()),hi=load('pkh',[]).filter(x=>x.id!==id);hi.unshift({id,d:new Date().toLocaleString('ru'),acc,c,st:chip,hands});keep('pkh',hi.slice(0,15));G.seen=1}
+if(!old)keep('pk',{...G,hands:[],seen:0});const over=old||!G.p[0].stack||G.p.filter(p=>p.stack).length<2;
+root.innerHTML=`<button id="back">← Назад</button><h2>Разбор матча</h2><div class="box"><h1>${acc}%</h1><p>Раздач: ${hands.length}. Фишки: ${chip}. Простые очевидные ходы в оценку не входят.</p><div class="cats">${MK.map((m,i)=>`<button data-g="${i}" title="${m[2]}">${badge(i)} ${m[1]} <b>${c[i]}</b></button>`).join('')}<button data-g="-1">Все ходы</button></div><p class="m" id="desc"></p></div><div id="list"></div><div id="view"></div>${over?'':'<button class="on" id="cont">Продолжить матч</button> '}<button id="again">В меню</button>`;
+const $=q=>root.querySelector(q);
+const view=({h,m,j})=>{$('#view').innerHTML=`<div class="box"><h3>${badge(j.g)} ${MK[j.g][1]}. Раздача ${h.n}, ${ST[m.st].toLowerCase()}</h3><p class="m">${j.g==0?'Великолепно: верный ход, когда на кону было много (от 40 фишек).':j.g==1?'Ход верный. «Великолепно» ставится за верный ход с крупной суммой (от 40 фишек), здесь она была меньше.':MK[j.g][2]+'.'}</p><div class="table"><div class="row">${m.foes.map(f=>`<div>${f.name}<br><small>${f.say||'ждёт'}</small>${cards(f.hole)}</div>`).join('')}</div><p>Банк ${m.pot}${m.call?', уравнять '+m.call:''}</p>${cards(m.board)}<p>Твои карты</p>${cards(m.hole)}</div><p><b>Игрок решил:</b> ${m.a=='f'?'сбросить':m.a=='r'?'поставить '+m.size:m.call?'уравнять':'пропустить'}. ${j.g>1&&j.g!=3?'<b>Лучше:</b> '+ACT[j.best]+'.':''}</p><p>${j.why} ${m.board.length?(j.ahead?'На тот момент твоя рука была не слабее всех.':'На тот момент кто-то был впереди тебя.'):''}</p><p class="m">Что происходило до твоего хода:<br>${(m.trail||[]).join('<br>')}</p><h3>А если по-другому?</h3><table>${j.opts.map(o=>`<tr><td>${o[0]}</td><td>${o[1]>0?'+':''}${Math.round(o[1])} фишек в среднем</td></tr>`).join('')}</table><p class="m">Это грубая оценка без учёта следующих кругов. </p><p><b>Чем кончилась раздача:</b> ${h.end}</p></div>`;$('#view').scrollIntoView({behavior:'smooth'})};
+const show_=g=>{const l=list.filter(x=>g<0||x.j.g==g);$('#desc').textContent=g<0?'':MK[g][2];$('#view').innerHTML='';$('#list').innerHTML=l.map(x=>`<button class="it">${badge(x.j.g)} Раздача ${x.h.n}, ${ST[x.m.st].toLowerCase()}</button> `).join('')||'<p>Таких ходов нет.</p>';root.querySelectorAll('.it').forEach((b,i)=>b.onclick=()=>view(l[i]))};
+root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>show_(+b.dataset.g));show_(-1);
+$('#back').onclick=()=>{if(old)return setup();document.body.classList.add('play');between(true)};$('#again').onclick=setup;if(!over)$('#cont').onclick=()=>{G.hands=[];G.hid=0;document.body.classList.add('play');deal()}},50)}
+function game(){if(!root){root=document.createElement('div');setup()}M.innerHTML='';M.style.maxWidth='1100px';M.append(root)}
+[['Комбинации',combos],['Тренажёр',train],['Правила',rules],['Стратегия',strategy],['Покер-фейс',face],['Ситуации',cases],['Игра',game]].forEach(([t,fn],i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{M.style.maxWidth='';document.body.classList.toggle('play',fn==game);document.body.classList.toggle('g',fn==game);stop();[...N.children].forEach(x=>x.classList.toggle('on',x==b));fn();scrollTo(0,0)};N.append(b);if(!i)b.click()});
+</script>
+</body>
+</html>
